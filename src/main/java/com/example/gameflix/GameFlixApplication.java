@@ -92,6 +92,24 @@ public class GameFlixApplication {
                         // Only administrators can create genres.
                         .requestMatchers(HttpMethod.POST, "/api/genres").hasRole("ADMIN")
 
+                        // Both roles can browse the active catalog.
+                        .requestMatchers(HttpMethod.GET, "/api/games", "/api/games/*").hasAnyRole("CUSTOMER", "ADMIN")
+
+                        // Only administrators can create, edit, or deactivate games.
+                        .requestMatchers(HttpMethod.POST, "/api/games").hasRole("ADMIN")
+
+                        .requestMatchers(HttpMethod.PATCH, "/api/games/*").hasRole("ADMIN")
+
+                        .requestMatchers(HttpMethod.DELETE, "/api/games/*").hasRole("ADMIN")
+
+                        .requestMatchers(HttpMethod.GET, "/api/plans", "/api/plans/*").hasAnyRole("CUSTOMER", "ADMIN")
+
+                        .requestMatchers(HttpMethod.POST, "/api/plans").hasRole("ADMIN")
+
+                        .requestMatchers(HttpMethod.PATCH, "/api/plans/*").hasRole("ADMIN")
+
+                        .requestMatchers(HttpMethod.DELETE, "/api/plans/*").hasRole("ADMIN")
+
                         // Deny all other requests.
                         .anyRequest().denyAll()
                 )
@@ -127,7 +145,7 @@ public class GameFlixApplication {
 
         // Allow our endpoint methods and browser preflight requests.
         configuration.setAllowedMethods(
-                List.of("GET", "POST", "OPTIONS")
+                List.of("GET", "POST", "PATCH", "DELETE", "OPTIONS")
         );
 
         // Allow JSON content and the bearer-token header.
