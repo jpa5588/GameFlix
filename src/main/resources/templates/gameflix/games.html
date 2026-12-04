@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
+<head th:replace="~{gameflix/layout :: head('Games', false)}"><title>Games</title></head>
+<body class="gf-app" data-page="games" th:data-app-root="@{/}">
+<header th:replace="~{gameflix/layout :: navigation('games')}"></header>
+<div th:replace="~{gameflix/layout :: gate}"></div>
+<main id="main" class="gf-wrap" tabindex="-1" hidden>
+    <div class="catalog-heading">
+        <h1>Browse games</h1>
+        <form id="catalog-filter" class="catalog-filter" role="search" method="get" th:action="@{/games}">
+            <div>
+                <label class="gf-label" for="search">Title</label>
+                <input class="form-control" type="search" id="search" name="search" placeholder="Search games">
+            </div>
+            <div>
+                <label class="gf-label" for="genre">Genre</label>
+                <select class="form-select" id="genre" name="genreId">
+                    <option value="">All genres</option>
+                </select>
+            </div>
+            <button class="gf-button" type="submit">Search</button>
+        </form>
+    </div>
+    <div class="result-line">
+        <p id="catalog-status" role="status">Loading games…</p>
+        <a class="gf-link" id="clear-filters" th:href="@{/games}" hidden>Clear filters</a>
+        <button class="gf-quiet" id="retry-games" type="button" hidden>Retry</button>
+    </div>
+    <p id="genre-status" class="muted" role="status" hidden></p>
+    <ul id="game-list" class="game-grid" aria-label="Available games" aria-busy="true"></ul>
+    <template id="game-card">
+        <li class="game-tile">
+            <a class="game-card">
+                <img alt="" width="836" height="470" decoding="async">
+                <div class="game-caption">
+                    <p class="game-genres" data-genres></p>
+                    <h2 data-title></h2>
+                    <p class="game-meta" data-meta></p>
+                    <p class="game-summary" data-summary hidden></p>
+                    <span class="game-action" aria-hidden="true">View game</span>
+                </div>
+            </a>
+        </li>
+    </template>
+</main>
+</body>
+</html>

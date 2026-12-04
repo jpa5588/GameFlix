@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
+<head th:replace="~{gameflix/layout :: head('Create an account', true)}"><title>Create an account</title></head>
+<body class="min-vh-100 d-flex align-items-center justify-content-center p-3 gf-auth"
+      data-page="register" th:data-app-root="@{/}">
+<main id="gameflix" class="panel card w-100 p-4 rounded-4 shadow-lg">
+    <p class="brand">GameFlix</p>
+    <p id="feedback" class="feedback" role="status" hidden></p>
+    <noscript>Enable JavaScript to register for GameFlix.</noscript>
+    <section aria-labelledby="register-title">
+        <h1 id="register-title">Create an account</h1>
+        <form id="register-form" method="post" th:action="@{/api/auth/register}">
+            <label for="register-name" class="form-label">Display name</label>
+            <input id="register-name" name="displayName" class="form-control" maxlength="100" autocomplete="name" required>
+            <label for="register-email" class="form-label">Email</label>
+            <input id="register-email" name="email" type="email" class="form-control" autocomplete="username" required>
+            <label for="register-password" class="form-label">Password</label>
+            <input id="register-password" name="password" type="password" class="form-control"
+                   autocomplete="new-password" required>
+            <button type="submit" class="btn btn-primary w-100">Create account</button>
+            <a class="btn btn-outline-light w-100 mt-2" th:href="@{/}">Back to sign in</a>
+        </form>
+    </section>
+</main>
+</body>
+</html>

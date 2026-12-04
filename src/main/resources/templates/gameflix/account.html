@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
+<head th:replace="~{gameflix/layout :: head('Your account', false)}"><title>Your account</title></head>
+<body class="gf-app" data-page="account" th:data-app-root="@{/}">
+<header th:replace="~{gameflix/layout :: navigation('account')}"></header>
+<div th:replace="~{gameflix/layout :: gate}"></div>
+<main id="main" class="gf-wrap" tabindex="-1" hidden>
+    <h1>Your account</h1>
+    <section class="gf-panel account-panel" aria-label="Profile">
+        <dl class="account-data">
+            <div><dt>Display name</dt><dd id="profile-name"></dd></div>
+            <div><dt>Email</dt><dd id="profile-email"></dd></div>
+            <div id="profile-role-row"><dt>Role</dt><dd id="profile-role"></dd></div>
+        </dl>
+        <button type="button" class="gf-button" id="refresh-profile">Refresh profile</button>
+        <p class="inline-status" id="profile-status" role="status"></p>
+    </section>
+    <section id="my-subscription" class="gf-panel account-panel" aria-labelledby="my-subscription-title" hidden>
+        <h2 id="my-subscription-title" tabindex="-1">My subscription</h2>
+        <p id="subscription-status" class="inline-status" role="status"></p>
+        <dl id="subscription-details" class="account-data membership-details" hidden>
+            <div><dt>Plan</dt><dd id="membership-plan"></dd></div>
+            <div><dt>Billing period</dt><dd id="membership-period"></dd></div>
+            <div><dt>Price</dt><dd id="membership-price"></dd></div>
+            <div><dt>Status</dt><dd id="membership-status"></dd></div>
+            <div><dt>Start date</dt><dd id="membership-start"></dd></div>
+            <div><dt id="membership-date-label">Next billing date</dt><dd id="membership-date"></dd></div>
+        </dl>
+        <button type="button" id="cancel-subscription" class="gf-quiet gf-danger" hidden>Cancel subscription</button>
+        <a id="account-view-plans" class="gf-quiet" th:href="@{/plans}" hidden>View plans</a>
+        <button type="button" id="retry-subscription" class="gf-quiet" hidden>Try again</button>
+        <dialog id="cancel-subscription-dialog" class="gf-panel game-delete-dialog"
+                aria-labelledby="cancel-title" aria-describedby="cancel-details">
+            <h2 id="cancel-title">Cancel subscription?</h2>
+            <p id="cancel-details"></p>
+            <p id="cancel-status" class="inline-status" role="status"></p>
+            <div class="admin-row-actions">
+                <button type="button" id="keep-subscription" class="gf-quiet" autofocus>Keep subscription</button>
+                <button type="button" id="confirm-cancellation" class="gf-button">Confirm cancellation</button>
+            </div>
+        </dialog>
+    </section>
+</main>
+</body>
+</html>

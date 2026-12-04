@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
+<head th:replace="~{gameflix/layout :: head(${editing ? 'Edit plan' : 'Add a plan'}, false)}"><title>Plan editor</title></head>
+<body class="gf-app" data-page="plan-form" th:data-app-root="@{/}" th:data-plan-id="${planId}">
+<header th:replace="~{gameflix/layout :: navigation('admin')}"></header>
+<div th:replace="~{gameflix/layout :: gate}"></div>
+<main id="main" class="gf-wrap" tabindex="-1" hidden>
+    <a class="gf-back" th:href="@{/admin/plans}">← Manage plans</a>
+    <h1 th:text="${editing ? 'Edit plan' : 'Add a plan'}">Plan editor</h1>
+    <p id="editor-status" class="muted" role="status"></p>
+    <button type="button" class="gf-quiet" data-reload hidden>Reload plan</button>
+    <form id="plan-form" class="gf-panel editor-panel" method="post" th:action="@{/api/plans}">
+        <fieldset disabled>
+            <label class="gf-label" for="plan-name">Plan name</label>
+            <input class="form-control" id="plan-name" name="name" type="text" required>
+            <label class="gf-label" for="plan-description">Description</label>
+            <textarea class="form-control" id="plan-description" name="description" rows="3"></textarea>
+            <div class="price-fields">
+                <div>
+                    <label class="gf-label" for="monthly">Monthly price (USD)</label>
+                    <input class="form-control" id="monthly" name="monthlyPrice" type="number" inputmode="decimal" min="0" step="0.01" required>
+                </div>
+                <div>
+                    <label class="gf-label" for="yearly">Yearly price (USD)</label>
+                    <input class="form-control" id="yearly" name="yearlyPrice" type="number" inputmode="decimal" min="0" step="0.01" required>
+                </div>
+            </div>
+            <button class="gf-button" type="submit" th:text="${editing ? 'Save changes' : 'Create plan'}">Save plan</button>
+        </fieldset>
+    </form>
+</main>
+</body>
+</html>

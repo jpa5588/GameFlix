@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
+<head th:replace="~{gameflix/layout :: head('Subscribe', false)}"><title>Subscribe | GameFlix</title></head>
+<body class="gf-app" data-page="subscribe" th:data-app-root="@{/}" th:data-plan-id="${planId}">
+<header th:replace="~{gameflix/layout :: navigation('plans')}"></header>
+<div th:replace="~{gameflix/layout :: gate}"></div>
+<main id="main" class="gf-wrap" tabindex="-1" hidden>
+    <a class="gf-back" th:href="@{/plans}">Back to plans</a>
+    <h1 id="checkout-title">Subscribe</h1>
+    <p class="inline-status" id="checkout-status" role="status">Loading your plan…</p>
+    <a id="checkout-account" class="gf-link" th:href="@{/account#my-subscription}" hidden>View my subscription</a>
+    <button type="button" class="gf-quiet" data-reload hidden>Reload checkout</button>
+    <form id="checkout-form" class="gf-panel editor-panel checkout-panel" hidden>
+        <fieldset id="checkout-fields">
+            <fieldset id="billing-options">
+                <legend>Billing period</legend>
+                <label class="billing-choice" data-monthly>
+                    <input type="radio" name="billingPeriod" value="MONTHLY" required>
+                    <span>Monthly</span><strong data-price></strong>
+                </label>
+                <label class="billing-choice" data-yearly>
+                    <input type="radio" name="billingPeriod" value="YEARLY" required>
+                    <span>Yearly</span><strong data-price></strong>
+                </label>
+            </fieldset>
+            <label class="gf-label" for="payment-choice">Simulated payment method</label>
+            <select id="payment-choice" class="form-select" required></select>
+            <button id="add-demo-method" type="button" class="gf-quiet">Add demo Visa ending in 4242</button>
+            <p id="payment-status" class="inline-status" role="status"></p>
+            <p id="checkout-summary" class="checkout-summary" aria-live="polite"></p>
+            <button id="confirm-subscription" class="gf-button" type="submit" disabled>Confirm subscription</button>
+        </fieldset>
+    </form>
+</main>
+</body>
+</html>

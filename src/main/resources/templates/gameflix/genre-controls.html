@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><title>Genre management</title></head>
+<body>
+<section th:fragment="list" id="genre-list-controls" aria-labelledby="manage-genres-title">
+    <div class="page-heading">
+        <h1 id="manage-genres-title">Manage genres</h1>
+        <a class="gf-button" th:href="@{/admin/genres/new}">Add genre</a>
+    </div>
+    <p id="genre-notice" class="notice" role="status" hidden></p>
+    <p id="genre-count" class="muted" role="status"></p>
+    <ul id="managed-genres" class="admin-list" aria-label="Genres"></ul>
+    <template id="managed-genre-row">
+        <li class="gf-panel admin-row">
+            <h2 data-genre-name></h2>
+            <div class="admin-row-actions">
+                <a data-edit class="gf-quiet">Edit</a>
+                <button data-delete type="button" class="gf-quiet gf-danger">Delete</button>
+            </div>
+        </li>
+    </template>
+    <dialog id="delete-genre-dialog" class="gf-panel game-delete-dialog"
+            aria-labelledby="delete-genre-title" aria-describedby="delete-genre-detail">
+        <h2 id="delete-genre-title">Delete genre?</h2>
+        <p id="delete-genre-detail">Remove <strong id="delete-genre-name"></strong> from the genre list?
+            Only unused genres can be deleted.</p>
+        <p id="delete-genre-status" class="inline-status" role="status"></p>
+        <div class="admin-row-actions">
+            <button type="button" id="cancel-genre-delete" class="gf-quiet" autofocus>Cancel</button>
+            <button type="button" id="confirm-genre-delete" class="gf-button">Delete genre</button>
+        </div>
+    </dialog>
+</section>
+
+<section th:fragment="editor" id="genre-editor-controls" aria-labelledby="genre-editor-title">
+    <a class="gf-back" th:href="@{/admin/genres}">← Manage genres</a>
+    <h1 id="genre-editor-title" th:text="${editing ? 'Edit genre' : 'Add a genre'}">Add a genre</h1>
+    <form id="genre-form" class="gf-panel editor-panel" method="post" th:action="@{/api/genres}">
+        <fieldset id="genre-fields" disabled>
+            <label for="genre-name" class="gf-label">Genre name (required)</label>
+            <input id="genre-name" class="form-control" name="genreName" type="text" required
+                   aria-describedby="genre-form-status">
+            <div class="admin-row-actions">
+                <button type="submit" class="gf-button" th:text="${editing ? 'Save changes' : 'Create genre'}">Create genre</button>
+                <a class="gf-quiet" th:href="@{/admin/genres}">Cancel</a>
+            </div>
+        </fieldset>
+        <p id="genre-form-status" class="inline-status" role="status"></p>
+    </form>
+</section>
+</body>
+</html>

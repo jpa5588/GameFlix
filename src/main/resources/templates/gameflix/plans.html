@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
+<head th:replace="~{gameflix/layout :: head('Subscription plans', false)}"><title>Subscription plans</title></head>
+<body class="gf-app" data-page="plans" th:data-app-root="@{/}">
+<header th:replace="~{gameflix/layout :: navigation('plans')}"></header>
+<div th:replace="~{gameflix/layout :: gate}"></div>
+<main id="main" class="gf-wrap" tabindex="-1" hidden>
+    <div class="page-heading">
+        <h1>Subscription plans</h1>
+        <button id="refresh-plans" type="button" class="gf-quiet">Refresh plans</button>
+    </div>
+    <p class="muted" id="plans-status" role="status">Loading plans…</p>
+    <p id="plans-membership" class="inline-status" hidden></p>
+    <a id="plans-account" class="gf-link" th:href="@{/account#my-subscription}" hidden>View my subscription</a>
+    <ul id="plans-list" class="plan-grid" aria-label="Active plans"></ul>
+    <template id="plan-card">
+        <li class="gf-panel plan-card">
+            <h2 data-name></h2>
+            <p class="muted" data-description hidden></p>
+            <dl class="price-list">
+                <div><dt>Monthly</dt><dd data-monthly></dd></div>
+                <div><dt>Yearly</dt><dd data-yearly></dd></div>
+            </dl>
+            <a data-choose-plan class="gf-button choose-plan" hidden>Choose plan</a>
+        </li>
+    </template>
+</main>
+</body>
+</html>

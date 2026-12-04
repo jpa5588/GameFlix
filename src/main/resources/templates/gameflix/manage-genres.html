@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
+<head th:replace="~{gameflix/layout :: head(${pageTitle}, false)}"><title>Manage genres</title></head>
+<body class="gf-app" data-page="admin-genres" th:data-app-root="@{/}"
+      th:data-genre-view="${genreView}" th:data-genre-id="${genreId}">
+<header th:replace="~{gameflix/layout :: navigation('admin-genres')}"></header>
+<div th:replace="~{gameflix/layout :: gate}"></div>
+<main id="main" class="gf-wrap" tabindex="-1" hidden>
+    <p id="genre-management-status" class="muted" role="status">Loading genres…</p>
+    <button type="button" class="gf-quiet" data-reload hidden>Try again</button>
+    <div id="genre-management-content"></div>
+</main>
+</body>
+</html>

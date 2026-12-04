@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>GameFlix</title>
+    <link rel="stylesheet" th:href="@{/css/gameflix.css}">
+    <script type="module" th:src="@{/js/gameflix.js}"></script>
+</head>
+<body>
+<main id="gameflix" class="panel" th:attr="data-profile-url=@{/api/users/me}">
+    <p class="brand">GameFlix</p>
+    <p id="feedback" class="feedback" role="status" hidden></p>
+    <noscript>Enable JavaScript to sign in to GameFlix.</noscript>
+
+    <section data-view="login" aria-labelledby="login-title">
+        <h1 id="login-title" tabindex="-1">Sign in</h1>
+        <form id="login-form" method="post" th:action="@{/api/auth/login}">
+            <label for="login-email">Email</label>
+            <input id="login-email" name="email" type="email" autocomplete="username" required>
+
+            <label for="login-password">Password</label>
+            <input id="login-password" name="password" type="password"
+                   autocomplete="current-password" required>
+
+            <button type="submit">Sign in</button>
+            <button id="show-register" class="secondary" type="button">Create an account</button>
+        </form>
+    </section>
+
+    <section data-view="register" aria-labelledby="register-title" hidden>
+        <h1 id="register-title" tabindex="-1">Create an account</h1>
+        <form id="register-form" method="post" th:action="@{/api/auth/register}">
+            <label for="register-name">Display name</label>
+            <input id="register-name" name="displayName" autocomplete="name" maxlength="100" required>
+
+            <label for="register-email">Email</label>
+            <input id="register-email" name="email" type="email" autocomplete="username" required>
+
+            <label for="register-password">Password</label>
+            <input id="register-password" name="password" type="password"
+                   autocomplete="new-password" required>
+
+            <button type="submit">Create account</button>
+            <button id="show-login" class="secondary" type="button">Back to sign in</button>
+        </form>
+    </section>
+
+    <section data-view="profile" aria-labelledby="profile-title" hidden>
+        <h1 id="profile-title" tabindex="-1">Your account</h1>
+        <dl>
+            <div><dt>Display name</dt><dd id="profile-name"></dd></div>
+            <div><dt>Email</dt><dd id="profile-email"></dd></div>
+            <div id="profile-role-row" hidden><dt>Role</dt><dd id="profile-role"></dd></div>
+        </dl>
+        <div class="actions">
+            <button id="refresh-profile" type="button">Refresh profile</button>
+            <button id="sign-out" class="secondary" type="button">Sign out</button>
+        </div>
+    </section>
+</main>
+</body>
+</html>

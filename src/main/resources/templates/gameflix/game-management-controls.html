@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><title>Game management</title></head>
+<body>
+<section th:fragment="list" id="game-list-controls" aria-labelledby="manage-games-title">
+    <div class="page-heading">
+        <h1 id="manage-games-title">Manage games</h1>
+        <a class="gf-button" th:href="@{/admin/games/new}">Add game</a>
+    </div>
+    <p id="game-save-notice" class="notice" role="status" hidden></p>
+    <div class="admin-games-toolbar">
+        <div>
+            <label for="manage-game-search" class="gf-label">Find a game</label>
+            <input id="manage-game-search" class="form-control" type="search" placeholder="Search by title" disabled>
+        </div>
+        <p id="active-game-count" class="muted" role="status">Loading active games…</p>
+    </div>
+    <ul class="admin-list" id="managed-games" aria-label="Active games" aria-busy="true"></ul>
+    <template id="manage-game-row">
+        <li class="gf-panel admin-row manage-game-row">
+            <img class="admin-game-art" alt="" width="112" height="68" loading="lazy">
+            <div class="admin-game-info">
+                <h2 data-title></h2>
+                <p class="muted" data-game-meta></p>
+            </div>
+            <div class="admin-row-actions">
+                <a data-edit class="gf-quiet">Edit</a>
+                <button type="button" data-delete class="gf-quiet gf-danger">Delete</button>
+            </div>
+        </li>
+    </template>
+    <dialog id="game-delete-dialog" class="gf-panel game-delete-dialog"
+            aria-labelledby="delete-game-title" aria-describedby="delete-game-description">
+        <h2 id="delete-game-title">Delete game?</h2>
+        <p id="delete-game-description">This will deactivate <strong id="delete-game-name"></strong>
+            and remove it from Browse games.</p>
+        <p class="muted" id="delete-game-status" role="status"></p>
+        <div class="admin-row-actions">
+            <button id="cancel-game-delete" type="button" class="gf-quiet" autofocus>Cancel</button>
+            <button id="confirm-game-delete" type="button" class="gf-button">Delete game</button>
+        </div>
+    </dialog>
+</section>
+
+<section th:fragment="editor" id="game-editor-controls" aria-labelledby="game-editor-title">
+    <a class="gf-back" th:href="@{/admin/games}">← Manage games</a>
+    <h1 id="game-editor-title" th:text="${editing ? 'Edit game' : 'Add a game'}">Edit game</h1>
+    <form class="gf-panel editor-panel" id="game-editor" method="post" th:action="@{/api/games}">
+        <fieldset id="game-fields" disabled>
+            <label for="edit-game-title" class="gf-label">Game title (required)</label>
+            <input id="edit-game-title" class="form-control" name="title" type="text" required>
+            <label for="edit-game-description" class="gf-label">Description</label>
+            <textarea id="edit-game-description" class="form-control" name="description" rows="4"></textarea>
+            <div class="game-properties">
+                <div>
+                    <label for="edit-game-platform" class="gf-label">Platform</label>
+                    <input id="edit-game-platform" class="form-control" name="platform" type="text" placeholder="e.g. PC">
+                </div>
+                <div>
+                    <label for="edit-game-rating" class="gf-label">Rating</label>
+                    <input id="edit-game-rating" class="form-control" name="rating" type="text" placeholder="e.g. T">
+                </div>
+            </div>
+            <fieldset class="game-genres-field">
+                <legend class="gf-label">Genres</legend>
+                <div id="edit-game-genres" class="genre-choices"></div>
+            </fieldset>
+            <p id="game-form-status" class="inline-status" role="status"></p>
+            <div class="admin-row-actions">
+                <button type="submit" class="gf-button" th:text="${editing ? 'Save changes' : 'Create game'}">Save changes</button>
+                <a class="gf-quiet" th:href="@{/admin/games}">Cancel</a>
+            </div>
+        </fieldset>
+    </form>
+</section>
+</body>
+</html>

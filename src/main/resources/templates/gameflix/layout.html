@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
+<head th:fragment="head(title, auth)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title + ' | GameFlix'}">GameFlix</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+          integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+    <link rel="stylesheet" th:if="${auth}" th:href="@{/css/gameflix.css}">
+    <link rel="stylesheet" th:href="@{/gameflix-ui/site.css}">
+    <script type="module" th:src="@{/gameflix-ui/app.js}"></script>
+</head>
+<body>
+<header id="site-header" class="site-header" th:fragment="navigation(active)" hidden>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="nav-inner">
+        <a class="wordmark" aria-label="GameFlix games" th:href="@{/games}">GameFlix</a>
+        <nav aria-label="Main">
+            <a th:href="@{/games}" th:attr="aria-current=${active == 'games' ? 'page' : null}">Games</a>
+            <a th:href="@{/plans}" th:attr="aria-current=${active == 'plans' ? 'page' : null}">Plans</a>
+            <a th:href="@{/admin/games}" data-admin-link hidden
+               th:attr="aria-current=${active == 'admin-games' ? 'page' : null}">Manage games</a>
+            <a th:href="@{/admin/genres}" data-admin-link hidden
+               th:attr="aria-current=${active == 'admin-genres' ? 'page' : null}">Manage genres</a>
+            <a th:href="@{/admin/plans}" data-admin-link hidden
+               th:attr="aria-current=${active == 'admin' ? 'page' : null}">Manage plans</a>
+            <a th:href="@{/account}" th:attr="aria-current=${active == 'account' ? 'page' : null}">Account</a>
+        </nav>
+        <button type="button" class="gf-quiet sign-out" data-sign-out>Sign out</button>
+    </div>
+</header>
+<div id="access-gate" class="gf-wrap access-gate" th:fragment="gate">
+    <p id="access-message" role="status">Checking your account…</p>
+    <button type="button" id="access-retry" class="gf-button" hidden>Try again</button>
+    <a id="gate-games" class="gf-link" th:href="@{/games}" hidden>Back to games</a>
+    <noscript>Enable JavaScript to use GameFlix.</noscript>
+</div>
+</body>
+</html>

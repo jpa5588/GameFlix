@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
+<head th:replace="~{gameflix/layout :: head('Game details', false)}"><title>Game details</title></head>
+<body class="gf-app" data-page="game" th:data-app-root="@{/}" th:data-game-id="${gameId}">
+<header th:replace="~{gameflix/layout :: navigation('games')}"></header>
+<div th:replace="~{gameflix/layout :: gate}"></div>
+<main id="main" class="gf-wrap" tabindex="-1" hidden>
+    <a class="gf-back" th:href="@{/games}">← Browse games</a>
+    <p id="detail-status" class="muted" role="status">Loading game…</p>
+    <button class="gf-quiet" type="button" data-reload hidden>Try again</button>
+    <article id="game-detail" hidden>
+        <div class="detail-banner">
+            <img alt="" width="836" height="470" id="detail-art">
+            <div class="detail-caption">
+                <p class="game-genres" id="detail-genres"></p>
+                <h1 id="detail-title"></h1>
+                <p class="game-meta" id="detail-meta"></p>
+            </div>
+        </div>
+        <section id="game-about" class="reading-block" hidden>
+            <h2>About this game</h2>
+            <p id="game-description"></p>
+        </section>
+    </article>
+</main>
+</body>
+</html>

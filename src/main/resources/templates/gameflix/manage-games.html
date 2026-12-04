@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
+<head th:replace="~{gameflix/layout :: head(${pageTitle}, false)}"><title>Manage games</title></head>
+<body class="gf-app" data-page="admin-games" th:data-app-root="@{/}"
+      th:data-game-view="${gameView}" th:data-game-id="${gameId}">
+<header th:replace="~{gameflix/layout :: navigation('admin-games')}"></header>
+<div th:replace="~{gameflix/layout :: gate}"></div>
+<main id="main" class="gf-wrap" tabindex="-1" hidden>
+    <p class="muted" id="game-management-status" role="status">Loading game management…</p>
+    <button type="button" class="gf-quiet" data-reload hidden>Try again</button>
+    <div id="game-management-content"></div>
+</main>
+</body>
+</html>

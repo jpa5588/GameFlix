@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
+<head th:replace="~{gameflix/layout :: head('Manage plans', false)}"><title>Manage plans</title></head>
+<body class="gf-app" data-page="admin-plans" th:data-app-root="@{/}">
+<header th:replace="~{gameflix/layout :: navigation('admin')}"></header>
+<div th:replace="~{gameflix/layout :: gate}"></div>
+<main id="main" class="gf-wrap" tabindex="-1" hidden>
+    <div class="page-heading">
+        <h1>Manage plans</h1>
+        <a class="gf-button" th:href="@{/admin/plans/new}">Add a plan</a>
+    </div>
+    <p id="save-notice" class="notice" role="status" hidden></p>
+    <p id="admin-status" class="muted" role="status">Loading plans…</p>
+    <button type="button" class="gf-quiet" data-reload hidden>Reload plans</button>
+    <ul class="admin-list" id="admin-list" aria-label="Plans to manage"></ul>
+    <template id="admin-row">
+        <li class="gf-panel admin-row">
+            <div><p data-status class="plan-status"></p><h2 data-name></h2><p class="muted" data-prices></p></div>
+            <a data-edit class="gf-quiet">Edit plan</a>
+        </li>
+    </template>
+</main>
+</body>
+</html>
