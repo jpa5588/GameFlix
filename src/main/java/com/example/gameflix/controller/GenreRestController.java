@@ -16,7 +16,10 @@ import java.net.URI;
 import java.util.List;
 import java.util.Map;
 
-// Handle API requests for the genres used in our game catalog.
+/**
+ * Provides the shared genre list, lookup by ID, and creation for the catalog. Admin rename
+ * and deletion use the separate genre-maintenance controller.
+ */
 @RestController
 @RequestMapping("/api/genres")
 public class GenreRestController {
@@ -25,14 +28,17 @@ public class GenreRestController {
     @Autowired
     private GenreService genreService;
 
-    // Return all genres in alphabetical order.
+    /** Returns genres in name order for the catalog filter and admin editor. */
     @RequestMapping(method = RequestMethod.GET)
     public ResponseEntity<List<Genre>> getAllGenres() {
 
         return ResponseEntity.ok(genreService.getAllGenres());
     }
 
-    // Return one genre using the ID supplied in the URL.
+    /**
+     * Looks up the requested ID, returning a validation error for a nonpositive ID and 404
+     * for an unknown genre.
+     */
     @RequestMapping(value = "/{genreId}", method = RequestMethod.GET)
     public ResponseEntity<Genre> getGenreById(
             @PathVariable("genreId") Integer genreId) {
@@ -42,7 +48,10 @@ public class GenreRestController {
         );
     }
 
-    // Create a genre after the service validates the request.
+    /**
+     * Returns the newly saved genre and sets Location to its lookup URL. Duplicate names
+     * are reported by the service.
+     */
     @RequestMapping(method = RequestMethod.POST)
     public ResponseEntity<Genre> createGenre(@RequestBody Genre request) {
 
@@ -55,7 +64,10 @@ public class GenreRestController {
         return ResponseEntity.created(location).body(genre);
     }
 
-    // Return service validation errors with their status and message.
+    /**
+     * Returns the service's status and reason in the JSON message field, using a fallback
+     * when no reason is available.
+     */
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<Map<String, String>> handleRequestError(
             ResponseStatusException exception) {

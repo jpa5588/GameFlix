@@ -3,7 +3,10 @@ package com.example.gameflix.model;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
-// Store one benefit offered by a subscription plan.
+/**
+ * One named benefit displayed under a subscription plan. Its parent owns the collection and
+ * handles insertions and removals when the admin saves a new feature list.
+ */
 @Entity
 @Table(name = "subscription_plan_features")
 public class SubscriptionPlanFeature {
@@ -17,8 +20,10 @@ public class SubscriptionPlanFeature {
     @Column(name = "feature_name", nullable = false, length = 200)
     private String featureName;
 
-    // Store the foreign key to the plan that owns this feature.
-    // Hide the parent from JSON so each feature can appear inside its plan.
+    /**
+     * Required foreign key to the owning plan. JSON serialization skips the back-reference
+     * so returning a plan's features does not traverse back into the plan.
+     */
     @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "subscription_plan_id", nullable = false)

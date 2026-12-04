@@ -1,3 +1,6 @@
+// [AI-Assisted] JWT login response and JSON error handling, documented in the README AI Usage and
+// Change Log.
+
 package com.example.gameflix.controller;
 
 import com.example.gameflix.model.User;
@@ -15,7 +18,10 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Map;
 
-// Handle authentication API requests and return the results as JSON.
+/**
+ * Provides GameFlix registration and sign-in. UserService validates account information and
+ * credentials. JwtService issues the access token after a successful login.
+ */
 @RestController
 @RequestMapping("/api/auth")
 public class AuthRestController {
@@ -28,7 +34,11 @@ public class AuthRestController {
     @Autowired
     private JwtService jwtService;
 
-    // Handle POST requests to /api/auth/register.
+    /**
+     * Accepts account details, delegates validation and persistence, and returns the new
+     * account with HTTP 201. The User model prevents password fields from appearing in the
+     * JSON response.
+     */
     @RequestMapping(value = "/register", method = RequestMethod.POST)
     public ResponseEntity<User> register(@RequestBody User request) {
 
@@ -41,7 +51,10 @@ public class AuthRestController {
         return new ResponseEntity<User>(user, HttpStatus.CREATED);
     }
 
-    // Handle POST requests to /api/auth/login.
+    /**
+     * Verifies the credentials before returning the signed token under the
+     * {@code accessToken} key used by the browser.
+     */
     @RequestMapping(value = "/login", method = RequestMethod.POST)
     public ResponseEntity<Map<String, String>> login(@RequestBody User request) {
 
@@ -59,7 +72,10 @@ public class AuthRestController {
                 response, HttpStatus.OK);
     }
 
-    // Spring calls this if a request handled by this controller throws a ResponseStatusException.
+    /**
+     * Preserves the service's HTTP status and exposes its reason in the JSON message read
+     * by the sign-in and registration forms.
+     */
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<Map<String, String>> handleRequestError(
             ResponseStatusException exception) {

@@ -5,10 +5,18 @@ import com.example.gameflix.model.Game;
 import java.util.List;
 import java.util.Map;
 
-// Define the operations available for managing the game catalog.
+/**
+ * Defines the catalog queries used by customers and the wider set of reads and writes used
+ * by administrators. Catalog lookups hide inactive games, while admin lookups can retrieve
+ * them for editing.
+ */
 public interface GameService {
 
-    // Search active games using any combination of these filters.
+    /**
+     * Returns active titles matching the supplied filters, ordered by title then ID. Title
+     * is a case-insensitive substring. Platform and rating are case-insensitive exact
+     * matches. A missing filter places no restriction on that field.
+     */
     List<Game> searchGames(
             String search,
             Integer genreId,
@@ -16,21 +24,33 @@ public interface GameService {
             String rating
     );
 
-    // Return an active game for the customer catalog.
+    /**
+     * Returns one active title by ID. An inactive or missing title is reported as
+     * unavailable in the customer catalog.
+     */
     Game getGameById(Integer gameId);
 
-    // Return active and inactive games for administrator management.
+    /** Returns titles across all statuses in a stable order for the management list. */
     List<Game> getAllGamesForAdmin();
 
-    // Allow administrators to retrieve an inactive game for editing.
+    /** Retrieves a game by ID for editing across both active and inactive records. */
     Game getGameByIdForAdmin(Integer gameId);
 
-    // Validate and create a new game.
+    /**
+     * Validates the catalog fields and at least one existing genre, then saves a new active
+     * title.
+     */
     Game createGame(Game request);
 
-    // Update only the fields included in a PATCH request.
+    /**
+     * Updates only supplied fields. When genres are supplied, their complete set replaces
+     * the previous associations.
+     */
     Game updateGame(Integer gameId, Map<String, Object> changes);
 
-    // Remove a game from the active catalog while retaining its record.
+    /**
+     * Marks the game INACTIVE so it disappears from normal catalog queries while remaining
+     * available for management.
+     */
     Game deactivateGame(Integer gameId);
 }

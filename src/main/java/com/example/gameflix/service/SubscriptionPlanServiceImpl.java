@@ -18,6 +18,11 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+/**
+ * Validates catalog offers and applies administrative edits transactionally. Prices must
+ * fit the stored decimal precision, names must be unique, and a plan's feature list is
+ * saved with the parent.
+ */
 @Service
 @Transactional(readOnly = true)
 public class SubscriptionPlanServiceImpl implements SubscriptionPlanService {
@@ -34,11 +39,16 @@ public class SubscriptionPlanServiceImpl implements SubscriptionPlanService {
         this.planRepository = planRepository;
     }
 
+    /** Uses an active-status query that fetches features in the same plan lookup. */
     @Override
     public List<SubscriptionPlan> getActivePlans() {
         return planRepository.findByStatusOrderByNameAsc(ACTIVE);
     }
 
+    /**
+     * Requires an existing active row and reports the same 404 for missing or inactive
+     * offers.
+     */
     @Override
     public SubscriptionPlan getActivePlan(Integer planId) {
         return planRepository.findById(planId)
@@ -46,17 +56,23 @@ public class SubscriptionPlanServiceImpl implements SubscriptionPlanService {
                 .orElseThrow(() -> planNotFound(planId));
     }
 
+    /** Retrieves the complete plan list in name order, including inactive entries. */
     @Override
     public List<SubscriptionPlan> getAdminPlans() {
         return planRepository.findAllByOrderByNameAsc();
     }
 
+    /** Retrieves a plan for maintenance without applying the customer visibility filter. */
     @Override
     public SubscriptionPlan getAdminPlan(Integer planId) {
         return planRepository.findById(planId)
                 .orElseThrow(() -> planNotFound(planId));
     }
 
+    /**
+     * Copies validated values into a new active plan and constructs fresh feature rows
+     * before checking name uniqueness and saving.
+     */
     @Override
     @Transactional
     public SubscriptionPlan createPlan(SubscriptionPlan request) {
@@ -88,6 +104,10 @@ public class SubscriptionPlanServiceImpl implements SubscriptionPlanService {
         return savePlan(plan);
     }
 
+    /**
+     * Validates the requested keys and replaces features only when explicitly supplied. If
+     * the resulting plan is active, all required offer data is checked again before saving.
+     */
     @Override
     @Transactional
     public SubscriptionPlan updatePlan(Integer planId, Map<String, Object> changes) {
@@ -131,6 +151,10 @@ public class SubscriptionPlanServiceImpl implements SubscriptionPlanService {
         return savePlan(plan);
     }
 
+    /**
+     * Sets the managed entity to INACTIVE inside a write transaction. Existing memberships
+     * still reference the plan.
+     */
     @Override
     @Transactional
     public void deactivatePlan(Integer planId) {
@@ -139,6 +163,10 @@ public class SubscriptionPlanServiceImpl implements SubscriptionPlanService {
         getAdminPlan(planId).setStatus(INACTIVE);
     }
 
+    /**
+     * Requires an array of objects with featureName values, validating each name before
+     * replacing the plan's list.
+     */
     private List<SubscriptionPlanFeature> readFeatures(Object value) {
         if (!(value instanceof List<?> items)) {
             throw badRequest("features must be an array.");
@@ -154,12 +182,14 @@ public class SubscriptionPlanServiceImpl implements SubscriptionPlanService {
         return features;
     }
 
+    /** Creates a new feature row with a nonblank name of at most 200 Unicode code points. */
     private SubscriptionPlanFeature newFeature(Object name) {
         SubscriptionPlanFeature feature = new SubscriptionPlanFeature();
         feature.setFeatureName(shortText(name, "featureName", 200));
         return feature;
     }
 
+    /** Requires a nonblank string and strips its surrounding whitespace. */
     private String requiredText(Object value, String field) {
         if (!(value instanceof String text) || text.isBlank()) {
             throw badRequest(field + " must be nonblank text.");
@@ -167,6 +197,10 @@ public class SubscriptionPlanServiceImpl implements SubscriptionPlanService {
         return text.strip();
     }
 
+    /**
+     * Applies the field limit in Unicode code points after trimming, including names with
+     * supplementary characters.
+     */
     private String shortText(Object value, String field, int maxLength) {
         String text = requiredText(value, field);
         if (text.codePointCount(0, text.length()) > maxLength) {
@@ -175,6 +209,7 @@ public class SubscriptionPlanServiceImpl implements SubscriptionPlanService {
         return text;
     }
 
+    /** Checks the description's UTF-8 byte length against the database TEXT column's limit. */
     private String description(Object value) {
         String text = requiredText(value, "description");
         if (text.getBytes(StandardCharsets.UTF_8).length > 65_535) {
@@ -183,6 +218,10 @@ public class SubscriptionPlanServiceImpl implements SubscriptionPlanService {
         return text;
     }
 
+    /**
+     * Converts the supplied number to a positive price within the column's range. Scaling
+     * to two decimal places must be exact so data entry never silently rounds a price.
+     */
     private BigDecimal price(Object value, String field) {
         if (!(value instanceof Number number)) {
             throw badRequest(field + " must be a number.");
@@ -206,6 +245,7 @@ public class SubscriptionPlanServiceImpl implements SubscriptionPlanService {
         }
     }
 
+    /** Normalizes case and accepts only the two supported offer states. */
     private String status(Object value) {
         String status = requiredText(value, "status").toUpperCase(Locale.ROOT);
         if (!ACTIVE.equals(status) && !INACTIVE.equals(status)) {
@@ -214,6 +254,10 @@ public class SubscriptionPlanServiceImpl implements SubscriptionPlanService {
         return status;
     }
 
+    /**
+     * Flushes inside the service so a racing insert or rename can be identified by the
+     * plan-name constraint. Other integrity failures propagate.
+     */
     private SubscriptionPlan savePlan(SubscriptionPlan plan) {
         try {
             // Flush here so the database can report a duplicate from a concurrent save.

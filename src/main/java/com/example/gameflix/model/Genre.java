@@ -2,7 +2,11 @@ package com.example.gameflix.model;
 
 import jakarta.persistence.*;
 
-// Store the genres available in the game catalog.
+/**
+ * A named category shared by the catalog filter and game editors. The database enforces
+ * unique genre names. Renaming a genre leaves its ID and the links from existing games
+ * intact.
+ */
 @Entity
 @Table(name = "Genres", uniqueConstraints = @UniqueConstraint(name = "uk_genres_genre_name", columnNames = "genre_name"))
 public class Genre {
@@ -13,7 +17,10 @@ public class Genre {
     @Column(name = "genre_id")
     private Integer genreId;
 
-    // Each genre must have a unique name, such as RPG or Adventure.
+    /**
+     * Display label used for selection and alphabetical ordering. The creation service also
+     * checks for case-insensitive duplicates.
+     */
     @Column(name = "genre_name", nullable = false, length = 100)
     private String genreName;
 

@@ -4,7 +4,11 @@ import jakarta.persistence.*;
 import java.util.HashSet;
 import java.util.Set;
 
-// Store each game as a record in the Games table.
+/**
+ * A catalog title and its display information. Each game owns its links to existing genres
+ * through the Game_Genres table. Deactivation keeps the row and those links for
+ * administrative use.
+ */
 @Entity
 @Table(name = "Games")
 public class Game {
@@ -31,12 +35,17 @@ public class Game {
     @Column(name = "rating", nullable = false, length = 30)
     private String rating;
 
-    // New games start as active.
-    // We can later deactivate a game while keeping its database record.
+    /**
+     * Controls visibility in the customer catalog. Newly created titles start ACTIVE, and
+     * the administrative delete operation sets INACTIVE.
+     */
     @Column(name = "status", nullable = false, length = 30)
     private String status = "ACTIVE";
 
-    // A game can have multiple genres, and each genre can belong to many games.
+    /**
+     * Owning side of the many-to-many relationship. Catalog queries request genres
+     * explicitly so the response can include them.
+     */
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(name = "Game_Genres",
 
@@ -60,7 +69,10 @@ public class Game {
         return genres;
     }
 
-    // Replace the game's genres with the supplied collection.
+    /**
+     * Accepts the genre references supplied with a game request. A null input becomes an
+     * empty set so the service can apply the same required-genre validation.
+     */
     public void setGenres(Set<Genre> genres) {
 
         // Keep an empty collection if no genres were provided.

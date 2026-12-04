@@ -21,7 +21,11 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
-// Carry out the operations defined in GameService.
+/**
+ * Implements game search, detail lookup, and admin changes over the same catalog. Reads run
+ * in read-only transactions. Writes validate the supplied fields and resolve genre IDs
+ * before flushing the game and its associations.
+ */
 @Service
 @Transactional(readOnly = true)
 public class GameServiceImpl implements GameService {
@@ -32,6 +36,11 @@ public class GameServiceImpl implements GameService {
     @Autowired
     private GenreRepository genreRepository;
 
+    /**
+     * Combines the active-status predicate with optional filters. It escapes LIKE wildcards
+     * in the title so a literal percent or underscore in user input keeps its ordinary
+     * meaning. An unknown genre returns an empty list.
+     */
     @Override
     public List<Game> searchGames(
             String search,
@@ -123,6 +132,10 @@ public class GameServiceImpl implements GameService {
         );
     }
 
+    /**
+     * Checks visibility after loading the entity so a deactivated title returns the same
+     * 404 as a missing one.
+     */
     @Override
     public Game getGameById(Integer gameId) {
 
@@ -139,6 +152,10 @@ public class GameServiceImpl implements GameService {
         return game;
     }
 
+    /**
+     * Uses a specification with no status restriction and the same title/ID ordering as the
+     * customer catalog.
+     */
     @Override
     public List<Game> getAllGamesForAdmin() {
 
@@ -152,11 +169,19 @@ public class GameServiceImpl implements GameService {
         );
     }
 
+    /**
+     * Uses the common ID validation and lookup while allowing inactive records into the
+     * admin editor.
+     */
     @Override
     public Game getGameByIdForAdmin(Integer gameId) {
         return findGame(gameId);
     }
 
+    /**
+     * Constructs a fresh entity from validated fields, resolves the supplied genres to
+     * persisted rows, and explicitly starts the game as ACTIVE.
+     */
     @Override
     @Transactional
     public Game createGame(Game request) {
@@ -184,6 +209,10 @@ public class GameServiceImpl implements GameService {
         return gameRepository.saveAndFlush(game);
     }
 
+    /**
+     * Applies the supported PATCH keys inside one transaction. The genre collection is
+     * updated in place, preserving Hibernate's tracking of join-table changes.
+     */
     @Override
     @Transactional
     public Game updateGame(
@@ -238,6 +267,10 @@ public class GameServiceImpl implements GameService {
         return gameRepository.saveAndFlush(game);
     }
 
+    /**
+     * Uses the regular update path for a status-only edit. The game row and its genre links
+     * remain available to administrators.
+     */
     @Override
     @Transactional
     public Game deactivateGame(Integer gameId) {
@@ -246,7 +279,10 @@ public class GameServiceImpl implements GameService {
         return updateGame(gameId, Map.of("status", "INACTIVE"));
     }
 
-    // Find a game for internal operations, including inactive records.
+    /**
+     * Validates the ID before loading the game and genres. A missing row is reported as
+     * 404.
+     */
     private Game findGame(Integer gameId) {
 
         if (gameId == null || gameId <= 0) {
@@ -260,7 +296,7 @@ public class GameServiceImpl implements GameService {
                 ));
     }
 
-    // Validate required text and remove spaces at either end.
+    /** Requires a nonblank string, trims it, and checks the per-field length limit. */
     private String requiredText(
             Object value,
             String fieldName,
@@ -282,7 +318,10 @@ public class GameServiceImpl implements GameService {
         return cleaned;
     }
 
-    // Validate the description against the MySQL TEXT column's byte limit.
+    /**
+     * Requires a nonblank description and checks the UTF-8 byte count against MySQL's TEXT
+     * limit.
+     */
     private String validatedDescription(Object value) {
 
         if (!(value instanceof String text) || text.isBlank()) {
@@ -298,7 +337,10 @@ public class GameServiceImpl implements GameService {
         return description;
     }
 
-    // Treat a missing or blank search filter as an unselected filter.
+    /**
+     * Treats a blank search filter as absent and applies the normal length checks to
+     * meaningful input.
+     */
     private String optionalText(
             String value,
             String fieldName,
@@ -309,7 +351,11 @@ public class GameServiceImpl implements GameService {
                 : requiredText(value, fieldName, maximumLength);
     }
 
-    // Collect genre IDs from the Game received during creation.
+    /**
+     * Reads and deduplicates the ID from each genre object supplied on create. The service
+     * resolves those IDs before saving, so client-supplied names cannot create or rename
+     * genres.
+     */
     private Set<Genre> genresFromRequest(Set<Genre> requestedGenres) {
 
         if (requestedGenres == null) {
@@ -335,7 +381,10 @@ public class GameServiceImpl implements GameService {
         return loadGenres(genreIds);
     }
 
-    // Read the genre ID objects supplied in a PATCH request.
+    /**
+     * Reads the PATCH array of objects containing integer {@code genreId} values and
+     * rejects malformed entries before replacing any associations.
+     */
     private Set<Genre> genresFromJson(Object value) {
 
         if (!(value instanceof List<?> entries)) {
@@ -361,7 +410,10 @@ public class GameServiceImpl implements GameService {
         return loadGenres(genreIds);
     }
 
-    // Retrieve the actual saved genres instead of trusting submitted names.
+    /**
+     * Requires at least one genre and checks that every distinct requested ID exists. A
+     * partial match rejects the full selection.
+     */
     private Set<Genre> loadGenres(Set<Integer> genreIds) {
 
         if (genreIds.isEmpty()) {
@@ -379,7 +431,7 @@ public class GameServiceImpl implements GameService {
         return new HashSet<>(genres);
     }
 
-    // Restrict game status to the values used by our catalog.
+    /** Accepts ACTIVE and INACTIVE after trimming and uppercasing the submitted status. */
     private String validatedStatus(Object value) {
 
         String status = requiredText(value, "Status", 30)

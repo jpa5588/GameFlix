@@ -1,3 +1,6 @@
+// [AI-Assisted] Current-user endpoint and its error handling, documented in the README AI Usage and
+// Change Log.
+
 package com.example.gameflix.controller;
 
 import com.example.gameflix.model.User;
@@ -15,7 +18,10 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Map;
 
-// Handle authentication API requests for /api/users
+/**
+ * Serves the private profile for the authenticated account. The JWT subject identifies the
+ * account, and UserService verifies that the underlying record is still active.
+ */
 @RestController
 @RequestMapping("/api/users")
 public class UsersRestController {
@@ -24,7 +30,10 @@ public class UsersRestController {
     @Autowired
     private UserService userService;
 
-    // Handle GET requests to /api/users/me.
+    /**
+     * Reads the account ID from the verified token and returns the corresponding user
+     * profile. Missing authentication or an unavailable account yields HTTP 401.
+     */
     @RequestMapping(value = "/me", method = RequestMethod.GET)
     public ResponseEntity<User> me(@AuthenticationPrincipal Jwt jwt) {
 
@@ -45,7 +54,10 @@ public class UsersRestController {
         return new ResponseEntity<User>(user, HttpStatus.OK);
     }
 
-    // Spring calls this if a request handled by this controller throws a ResponseStatusException.
+    /**
+     * Preserves the authentication failure status and exposes its reason through the
+     * profile API's JSON message.
+     */
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<Map<String, String>> handleRequestError(
             ResponseStatusException exception) {

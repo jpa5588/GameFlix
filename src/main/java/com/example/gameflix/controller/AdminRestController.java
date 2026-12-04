@@ -9,12 +9,19 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Map;
 
-// Handle requests for administrator functions.
+/**
+ * Exposes the GET /api/admin/check endpoint as a simple way for API clients to confirm
+ * administrator access. Spring Security authorizes the request before MVC invokes the
+ * handler.
+ */
 @RestController
 @RequestMapping("/api/admin")
 public class AdminRestController {
 
-    // Spring Security checks the ADMIN role before this method runs.
+    /**
+     * Returns a confirmation message for an authorized request. The handler does not need
+     * to look up or change any application records.
+     */
     @RequestMapping(value = "/check", method = RequestMethod.GET)
     public ResponseEntity<Map<String, String>> check() {
 

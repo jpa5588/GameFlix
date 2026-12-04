@@ -6,7 +6,11 @@ import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
 
-//Create a table called Accounts with a unique constraint of email, no 2 emails should exist
+/**
+ * GameFlix account mapped to the Accounts table. Sign-in uses the normalized email address
+ * and stored hash. The role is persisted as text, and the generated account ID becomes the
+ * subject of the user's JWT.
+ */
 @Entity
 @Table(name="Accounts", uniqueConstraints = @UniqueConstraint(name = "uk_accounts_email", columnNames = "email"))
 public class User {
@@ -24,15 +28,18 @@ public class User {
     @Column(name = "email", nullable = false, length = 255)
     private String email;
 
-    //Column to store the password, required, max length of 255
-    //JsonIgnore prevents this property appearing in JSON.
+    /**
+     * Persisted password hash used by the encoder during sign-in. Jackson omits it from API
+     * responses.
+     */
     @JsonIgnore
     @Column(name = "password_hash", nullable = false, length = 255)
     private String passwordHash;
 
-    // Hold the password received during registration or login.
-    // Transient keeps it out of the database.
-    // WRITE_ONLY lets us receive it in JSON without sending it back.
+    /**
+     * Write-only request value for registration and sign-in. JPA ignores it so the database
+     * stores only the hash.
+     */
     @Transient
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
@@ -42,7 +49,10 @@ public class User {
     @Column(name = "status", nullable = false, length = 30)
     private String status = "ACTIVE";
 
-    // Store the role name, such as CUSTOMER or ADMIN.
+    /**
+     * Server-assigned account role. Public registration creates a CUSTOMER and the property
+     * is read-only when accepting JSON.
+     */
     @Enumerated(EnumType.STRING)
 
     // Give existing accounts CUSTOMER when Hibernate adds the column.
@@ -60,7 +70,7 @@ public class User {
     @Column(name = "created_time", nullable = false, updatable = false, columnDefinition = "TIMESTAMP")
     private LocalDateTime createdTime;
 
-    //Set the creation time using the server's current local date and time.
+    /** Assigns the account creation time immediately before JPA inserts the row. */
     @PrePersist
     protected void onCreate() {this.createdTime = LocalDateTime.now();}
 

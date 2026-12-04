@@ -74,6 +74,13 @@ public class GameFlixApplication {
                 // Spring checks these rules in the order written.
                 .authorizeHttpRequests(requests -> requests
 
+                        .requestMatchers(request ->
+                                "GET".equals(request.getMethod())
+                                        && (request.getContextPath() + "/").equals(request.getRequestURI()))
+                        .permitAll()
+                        .requestMatchers(HttpMethod.GET, "/css/gameflix.css", "/js/gameflix.js")
+                        .permitAll()
+
                         // Allow Spring's internal error handling to display API errors.
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
 
@@ -110,6 +117,16 @@ public class GameFlixApplication {
 
                         .requestMatchers(HttpMethod.DELETE, "/api/plans/*").hasRole("ADMIN")
 
+                        .requestMatchers(HttpMethod.GET, "/api/payment-methods", "/api/payment-methods/*").hasRole("CUSTOMER")
+
+                        .requestMatchers(HttpMethod.POST, "/api/payment-methods", "/api/payment-methods/*/replacements").hasRole("CUSTOMER")
+
+                        .requestMatchers(HttpMethod.DELETE, "/api/payment-methods/*").hasRole("CUSTOMER")
+
+                        .requestMatchers(HttpMethod.POST, "/api/subscriptions", "/api/subscriptions/*/cancel").hasRole("CUSTOMER")
+
+                        .requestMatchers(HttpMethod.GET, "/api/subscriptions/*").hasRole("CUSTOMER")
+
                         // Deny all other requests.
                         .anyRequest().denyAll()
                 )
@@ -129,7 +146,9 @@ public class GameFlixApplication {
                 );
 
         // Build the filter chain from the settings above and return it to Spring.
-        return http.build();
+        SecurityFilterChain chain = http.build();
+        System.out.println("GameFlix public home rule loaded");
+        return chain;
     }
 
     // Define which frontend can send browser requests to our API.

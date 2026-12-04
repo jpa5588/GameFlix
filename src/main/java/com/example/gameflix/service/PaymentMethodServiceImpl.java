@@ -14,6 +14,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * Resolves the JWT subject to an active account before accessing the method repository.
+ * Writes run within a transaction and use row locks when retiring or replacing an existing
+ * method.
+ */
 @Service
 @Transactional(readOnly = true)
 public class PaymentMethodServiceImpl implements PaymentMethodService {
@@ -32,6 +37,7 @@ public class PaymentMethodServiceImpl implements PaymentMethodService {
         this.userService = userService;
     }
 
+    /** Limits the list to active records owned by the resolved account. */
     @Override
     public List<PaymentMethod> getPaymentMethods(String subject) {
         User account = userService.getCurrentUser(subject);
@@ -40,6 +46,10 @@ public class PaymentMethodServiceImpl implements PaymentMethodService {
                         account.getAccountId(), ACTIVE);
     }
 
+    /**
+     * Checks owner, ID, and active status in one lookup. An unavailable or differently
+     * owned method gives the same 404.
+     */
     @Override
     public PaymentMethod getPaymentMethod(String subject, Integer paymentMethodId) {
         User account = userService.getCurrentUser(subject);
@@ -49,6 +59,10 @@ public class PaymentMethodServiceImpl implements PaymentMethodService {
                 .orElseThrow(this::paymentMethodNotFound);
     }
 
+    /**
+     * Builds a new method exclusively from the validated display fields and the
+     * authenticated owner.
+     */
     @Override
     @Transactional
     public PaymentMethod addPaymentMethod(String subject, Map<String, Object> details) {
@@ -56,6 +70,10 @@ public class PaymentMethodServiceImpl implements PaymentMethodService {
         return paymentMethodRepository.save(newPaymentMethod(account, details));
     }
 
+    /**
+     * Locks the old method, saves the new one, and retires the old row in the same
+     * transaction.
+     */
     @Override
     @Transactional
     public PaymentMethod replacePaymentMethod(
@@ -70,6 +88,7 @@ public class PaymentMethodServiceImpl implements PaymentMethodService {
         return saved;
     }
 
+    /** Locks the owned row and records its inactive status through JPA's managed entity. */
     @Override
     @Transactional
     public void removePaymentMethod(String subject, Integer paymentMethodId) {
@@ -80,6 +99,10 @@ public class PaymentMethodServiceImpl implements PaymentMethodService {
         method.setStatus(INACTIVE);
     }
 
+    /**
+     * Fetches an active method for the specified owner under a write lock, or reports it as
+     * unavailable.
+     */
     private PaymentMethod findForUpdate(Integer paymentMethodId, Integer accountId) {
         return paymentMethodRepository
                 .findForUpdateByPaymentMethodIdAndAccount_AccountIdAndStatus(
@@ -87,6 +110,11 @@ public class PaymentMethodServiceImpl implements PaymentMethodService {
                 .orElseThrow(this::paymentMethodNotFound);
     }
 
+    /**
+     * Accepts exactly the brand, four display digits, expiration month, and expiration
+     * year. Validates the month in UTC, then attaches the method to its server-resolved
+     * owner.
+     */
     private PaymentMethod newPaymentMethod(User account, Map<String, Object> details) {
         if (details == null || !details.keySet().equals(PAYMENT_FIELDS)) {
             throw badRequest("Send cardBrand, lastFour, expMonth, and expYear only.");

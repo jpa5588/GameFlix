@@ -4,15 +4,21 @@ import com.example.gameflix.model.Genre;
 
 import java.util.List;
 
-// Define the operations available for managing genres.
+/**
+ * Defines the read and creation operations shared by the catalog picker and admin create
+ * form. Administrator rename and deletion are handled by GenreMaintenanceService.
+ */
 public interface GenreService {
 
-    // Return all genres in alphabetical order.
+    /** Lists every available genre in name order. */
     List<Genre> getAllGenres();
 
-    // Find one genre using its database ID.
+    /** Validates a positive genre ID and returns the matching category. */
     Genre getGenreById(Integer genreId);
 
-    // Validate and save a new genre.
+    /**
+     * Creates a trimmed, nonblank category with a unique name and returns its generated ID
+     * as part of the saved entity.
+     */
     Genre createGenre(Genre request);
 }

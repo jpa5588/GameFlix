@@ -17,7 +17,11 @@ import java.net.URI;
 import java.util.List;
 import java.util.Map;
 
-// Handle API requests for the game catalog.
+/**
+ * Publishes the game catalog and management API. Catalog reads expose active games, while
+ * admin reads include inactive records. Writes delegate validation and genre membership
+ * changes to GameService.
+ */
 @RestController
 @RequestMapping("/api")
 public class GameRestController {
@@ -25,7 +29,10 @@ public class GameRestController {
     @Autowired
     private GameService gameService;
 
-    // Return active games that match the filters supplied by the caller.
+    /**
+     * Passes the optional title, genre ID, platform, and rating filters to the service.
+     * Returns an array, including an empty array when there are no matches.
+     */
     @RequestMapping(value = "/games", method = RequestMethod.GET)
     public ResponseEntity<List<Game>> searchGames(
             @RequestParam(name = "search", required = false) String search,
@@ -38,7 +45,10 @@ public class GameRestController {
         );
     }
 
-    // Return the details of one active game.
+    /**
+     * Returns a single active game with its genres. Unknown and inactive games both produce
+     * a catalog-level 404.
+     */
     @RequestMapping(value = "/games/{gameId}", method = RequestMethod.GET)
     public ResponseEntity<Game> getGameById(
             @PathVariable("gameId") Integer gameId) {
@@ -46,14 +56,14 @@ public class GameRestController {
         return ResponseEntity.ok(gameService.getGameById(gameId));
     }
 
-    // Include inactive games in the administrator's list.
+    /** Lists records from every status so administrators can manage deactivated titles. */
     @RequestMapping(value = "/admin/games", method = RequestMethod.GET)
     public ResponseEntity<List<Game>> getAllGamesForAdmin() {
 
         return ResponseEntity.ok(gameService.getAllGamesForAdmin());
     }
 
-    // Let an administrator open a game even after it was deactivated.
+    /** Loads a record for editing even when it has been removed from the active catalog. */
     @RequestMapping(value = "/admin/games/{gameId}", method = RequestMethod.GET)
     public ResponseEntity<Game> getGameByIdForAdmin(
             @PathVariable("gameId") Integer gameId) {
@@ -61,7 +71,10 @@ public class GameRestController {
         return ResponseEntity.ok(gameService.getGameByIdForAdmin(gameId));
     }
 
-    // Create a game and return the URL where it can be retrieved.
+    /**
+     * Returns the saved game and a Location header containing its new catalog URL. The
+     * service resolves the submitted genre IDs to existing records.
+     */
     @RequestMapping(value = "/games", method = RequestMethod.POST)
     public ResponseEntity<Game> createGame(@RequestBody Game request) {
 
@@ -71,7 +84,10 @@ public class GameRestController {
         return ResponseEntity.created(location).body(game);
     }
 
-    // Pass only the submitted fields to the service for validation.
+    /**
+     * Passes only the fields in the PATCH body to the service. Supplying genres replaces
+     * the game's complete set of associations.
+     */
     @RequestMapping(value = "/games/{gameId}", method = RequestMethod.PATCH)
     public ResponseEntity<Game> updateGame(
             @PathVariable("gameId") Integer gameId,
@@ -80,7 +96,10 @@ public class GameRestController {
         return ResponseEntity.ok(gameService.updateGame(gameId, changes));
     }
 
-    // Remove the game from the active catalog by setting it to INACTIVE.
+    /**
+     * Implements DELETE by marking the record INACTIVE. The API returns 204 and the game
+     * remains available to the admin editor.
+     */
     @RequestMapping(value = "/games/{gameId}", method = RequestMethod.DELETE)
     public ResponseEntity<Void> deactivateGame(
             @PathVariable("gameId") Integer gameId) {
@@ -91,7 +110,10 @@ public class GameRestController {
         return ResponseEntity.noContent().build();
     }
 
-    // Use the same error response format as the genre controller.
+    /**
+     * Returns validation and lookup failures using the JSON message format consumed by the
+     * catalog and admin pages.
+     */
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<Map<String, String>> handleRequestError(
             ResponseStatusException exception) {

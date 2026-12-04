@@ -10,7 +10,10 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
-// Carry out the operations defined in GenreService.
+/**
+ * Maintains the genre list used throughout the catalog. Validates names before insertion
+ * and handles duplicate names reported by the database when two requests race.
+ */
 @Service
 public class GenreServiceImpl implements GenreService {
 
@@ -18,6 +21,10 @@ public class GenreServiceImpl implements GenreService {
     @Autowired
     private GenreRepository genreRepository;
 
+    /**
+     * Uses the repository's ordered query so every picker receives the same alphabetical
+     * list.
+     */
     @Override
     public List<Genre> getAllGenres() {
 
@@ -25,6 +32,7 @@ public class GenreServiceImpl implements GenreService {
         return genreRepository.findAllByOrderByGenreNameAsc();
     }
 
+    /** Distinguishes a malformed ID (400) from a missing genre (404). */
     @Override
     public Genre getGenreById(Integer genreId) {
 
@@ -44,6 +52,10 @@ public class GenreServiceImpl implements GenreService {
                 ));
     }
 
+    /**
+     * Checks name length and case-insensitive uniqueness, then flushes the insert. A
+     * database failure is translated to 409 only when the name now exists.
+     */
     @Override
     public Genre createGenre(Genre request) {
 

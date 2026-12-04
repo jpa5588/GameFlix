@@ -5,7 +5,11 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
-// Store the subscription plans available in GameFlix.
+/**
+ * An offer in the plan catalog, with independent monthly and yearly prices and a list of
+ * included features. The admin service can deactivate an offer while existing memberships
+ * keep their plan reference.
+ */
 @Entity
 @Table(
         name = "subscription_plans",
@@ -42,6 +46,10 @@ public class SubscriptionPlan {
     @Column(name = "status", nullable = false, length = 30)
     private String status = "ACTIVE";
 
+    /**
+     * Child records owned by the plan. Cascade and orphan removal persist the replacement
+     * feature list when the plan is saved.
+     */
     @OneToMany(
             mappedBy = "subscriptionPlan",
             cascade = CascadeType.ALL,
@@ -53,6 +61,11 @@ public class SubscriptionPlan {
         return features;
     }
 
+    /**
+     * Copies the input before changing the managed list, so passing the current list is
+     * safe. It detaches the old features and sets the parent on every replacement to keep
+     * both sides of the association consistent.
+     */
     public void setFeatures(List<SubscriptionPlanFeature> features) {
 
         // Copy the incoming list before clearing the existing collection.

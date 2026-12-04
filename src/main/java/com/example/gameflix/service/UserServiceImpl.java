@@ -1,3 +1,6 @@
+// [AI-Assisted] Email validation, login lookup, and current-user resolution, documented in the
+// README AI Usage and Change Log.
+
 package com.example.gameflix.service;
 
 import com.example.gameflix.model.User;
@@ -13,7 +16,11 @@ import com.example.gameflix.model.Role;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
-// Spring uses this class to carry out the work listed in UserService.
+/**
+ * Validates registration and sign-in against persisted accounts. Email normalization is
+ * shared by both paths. The current-user lookup checks the account again when an
+ * authenticated API request requires it.
+ */
 @Service
 public class UserServiceImpl implements UserService {
 
@@ -25,6 +32,11 @@ public class UserServiceImpl implements UserService {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    /**
+     * Checks required fields, uniqueness, and password length in UTF-8 bytes as well as
+     * characters, then hashes the password and assigns the default CUSTOMER role. A racing
+     * duplicate email is reported as a conflict.
+     */
     @Override
     public User register(User request) {
 
@@ -124,6 +136,10 @@ public class UserServiceImpl implements UserService {
         }
     }
 
+    /**
+     * Normalizes the email and compares the supplied password with its stored hash. Invalid
+     * credentials and inactive accounts use the same authentication error.
+     */
     @Override
     public User login(User request){
 
@@ -169,6 +185,10 @@ public class UserServiceImpl implements UserService {
 
     }
 
+    /**
+     * Parses the signed subject as an integer ID. A malformed subject, missing row, or
+     * inactive account is reported as HTTP 401.
+     */
     @Override
     public User getCurrentUser(String subject) {
 

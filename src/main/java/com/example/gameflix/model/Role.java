@@ -1,11 +1,18 @@
 package com.example.gameflix.model;
 
-// Define the account roles that GameFlix supports.
+/**
+ * Account roles shared by persistence, token issuance, and the Spring Security
+ * authorization rules. The enum name is stored on the account and placed in the signed
+ * token's role claim.
+ */
 public enum Role {
 
-    // Customers can manage their own account and subscription.
+    /**
+     * Default role assigned during public registration. Customer-only operations include
+     * enrollment and payment-method management.
+     */
     CUSTOMER,
 
-    // Administrators can manage games, plans, and customer accounts.
+    /** Grants access to catalog and plan management through the administrative API rules. */
     ADMIN
 }

@@ -1,0 +1,71 @@
+html[data-bs-theme="dark"] {
+    --bs-body-bg: #1b1724;
+    --bs-body-color: #f5f3f8;
+    --bs-secondary-color: #c4b8d0;
+    --bs-border-color: #373042;
+}
+
+html[data-bs-theme="dark"] body {
+    background: radial-gradient(ellipse 115% 110% at top left, #2f2034, #100f17 93%);
+}
+
+#gameflix {
+    max-width: 28rem;
+    --bs-card-bg: #1b1724;
+    --bs-card-border-color: #373042;
+}
+
+#gameflix .brand {
+    margin-bottom: 0.75rem;
+    color: #ff8277;
+    font-size: 0.875rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+#gameflix h1 {
+    margin-bottom: 1.25rem;
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+#gameflix .form-label,
+#gameflix dt {
+    color: var(--bs-secondary-color);
+    font-size: 0.875rem;
+    font-weight: 400;
+}
+
+#gameflix dd {
+    margin-bottom: 0;
+    overflow-wrap: anywhere;
+}
+
+#gameflix dl > div + div {
+    margin-top: 0.75rem;
+}
+
+#gameflix form .form-control {
+    margin-bottom: 0.75rem;
+}
+
+#gameflix .btn {
+    --bs-btn-padding-y: 0.625rem;
+    --bs-btn-font-weight: 700;
+    --bs-btn-border-radius: 0.5rem;
+}
+
+#gameflix .btn-outline-light {
+    --bs-btn-color: #f5f3f8;
+    --bs-btn-border-color: #373042;
+    --bs-btn-hover-color: var(--bs-btn-color);
+    --bs-btn-hover-bg: #302739;
+    --bs-btn-hover-border-color: #564760;
+    --bs-btn-active-color: var(--bs-btn-hover-color);
+    --bs-btn-active-bg: var(--bs-btn-hover-bg);
+    --bs-btn-active-border-color: var(--bs-btn-hover-border-color);
+    --bs-btn-disabled-color: var(--bs-secondary-color);
+    --bs-btn-disabled-border-color: var(--bs-btn-border-color);
+    --bs-btn-focus-shadow-rgb: 255, 130, 119;
+}

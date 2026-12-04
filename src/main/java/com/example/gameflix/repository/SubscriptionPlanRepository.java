@@ -8,27 +8,41 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Supplies the active plan catalog and the full admin list. Fetching features alongside
+ * each plan makes them available when the controller returns the plan. Name checks support
+ * create and rename validation.
+ */
 @Repository
 public interface SubscriptionPlanRepository
         extends JpaRepository<SubscriptionPlan, Integer> {
 
-    // The customer service will pass ACTIVE to list plans available for sign-up.
+    /**
+     * Loads plans of the requested status in name order, including the features shown in
+     * the catalog.
+     */
     @EntityGraph(attributePaths = "features")
     List<SubscriptionPlan> findByStatusOrderByNameAsc(String status);
 
-    // Administrators can view active and inactive plans.
+    /** Loads active and inactive plans with features for the admin list. */
     @EntityGraph(attributePaths = "features")
     List<SubscriptionPlan> findAllByOrderByNameAsc();
 
-    // Load one plan with the features shown on its detail page.
+    /**
+     * Loads a plan with its feature list. The catalog service applies the active-status
+     * check separately.
+     */
     @Override
     @EntityGraph(attributePaths = "features")
     Optional<SubscriptionPlan> findById(Integer subscriptionPlanId);
 
-    // Check for a duplicate name before creating a plan.
+    /** Checks whether another plan already uses a proposed name, ignoring case. */
     boolean existsByNameIgnoreCase(String name);
 
-    // Check other plans so the current plan can keep its name during an edit.
+    /**
+     * Checks a proposed rename against other plans while allowing the current row to retain
+     * its own name.
+     */
     boolean existsByNameIgnoreCaseAndSubscriptionPlanIdNot(
             String name,
             Integer subscriptionPlanId

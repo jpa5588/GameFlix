@@ -11,24 +11,35 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.Optional;
 
-// Handle database access for games.
-// Specification support lets us combine the selected catalog filters.
+/**
+ * Supports catalog filters built by GameService and game lookups for both catalog and admin
+ * pages. The entity graphs fetch genre associations with the chosen game records.
+ */
 @Repository
 public interface GameRepository extends
         JpaRepository<Game, Integer>,
         JpaSpecificationExecutor<Game> {
 
-    // Return all games with their genres loaded.
+    /**
+     * Loads every game with its genres. Callers needing visibility filters or an explicit
+     * order use the specification overload.
+     */
     @Override
     @EntityGraph(attributePaths = "genres")
     List<Game> findAll();
 
-    // Find one game by its ID and include its genres.
+    /**
+     * Loads one game and its genres regardless of status. The service decides whether an
+     * inactive title can be returned.
+     */
     @Override
     @EntityGraph(attributePaths = "genres")
     Optional<Game> findById(Integer gameId);
 
-    // Return games matching the supplied filters and sorting rules.
+    /**
+     * Applies the service's combined filter predicates and sort order while fetching the
+     * genres needed in each result.
+     */
     @Override
     @EntityGraph(attributePaths = "genres")
     List<Game> findAll(
